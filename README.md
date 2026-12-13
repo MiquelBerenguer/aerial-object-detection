@@ -6,6 +6,19 @@ fine-tuned on aerial footage and also offers a zero-shot mode for objects it was
 
 Team project from the Tallinn Summer School (2026).
 
+![Fine-tuned model on a night drone shot of a Tokyo avenue: 109 objects found](docs/img/crossing-night.jpg)
+
+## Results
+
+These were made with the fine-tuned model at confidence 0.25, all classes on.
+
+| Pedestrians at a crossing: 30 found | Rush-hour avenue: 72 found |
+|---|---|
+| ![Pedestrians at a crossing](docs/img/crossing-closeup.jpg) | <img src="docs/img/avenue-traffic.jpg" alt="Traffic on an avenue" width="380"> |
+
+In crowded spots, overlapping people merge into one label (`pedestrian x8`), so the picture stays readable while
+the count stays right.
+
 ## Two models
 
 | Mode | Model | What you type |
@@ -33,7 +46,7 @@ Videos are processed frame by frame at a chosen sample rate and returned as an a
 
 ## Run it
 
-Requirements: Python 3.9+.
+Tested with Python 3.12.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -41,8 +54,9 @@ pip install -r requirements-lock.txt
 python app.py
 ```
 
-The Gradio interface opens in the browser. The fine-tuned model (`best.onnx`) is included. The YOLO-World weights
-are downloaded the first time zero-shot mode is used.
+The Gradio interface opens in the browser. The fine-tuned model (`best.onnx`) is included. Zero-shot mode also
+needs Ultralytics' CLIP package (`pip install git+https://github.com/ultralytics/CLIP.git`), and it downloads the
+YOLO-World weights the first time it runs.
 
 ## Code
 
@@ -54,3 +68,13 @@ render.py    draws ellipses, labels, clusters and the count badge
 video.py     samples video frames, runs detection and writes the annotated MP4
 best.onnx    fine-tuned YOLO11s weights
 ```
+
+## Image credits
+
+The example photos are from Wikimedia Commons and are licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The annotated versions in `docs/img/` are shared
+under the same licence.
+
+- [Drone shot of pedestrians crossing Showa-dori Avenue at night](https://commons.wikimedia.org/wiki/File:Drone_shot_of_pedestrians_crossing_Showa-dori_Avenue_at_night.jpg), by Benlisquare
+- [Drone shot of pedestrians waiting to cross Showa-dori Avenue at night](https://commons.wikimedia.org/wiki/File:Drone_shot_of_pedestrians_waiting_to_cross_Showa-dori_Avenue_at_night.jpg), by Benlisquare
+- [Vista aérea de Avenida Cuauhtémoc 02](https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_de_Avenida_Cuauht%C3%A9moc_02.jpg), by ProtoplasmaKid

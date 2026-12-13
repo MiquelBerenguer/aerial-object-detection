@@ -16,3 +16,6 @@ yolov8s-world.pt
 
 # Notebook and tool caches
 .ipynb_checkpoints/
+
+# README images
+!docs/img/*.jpg
