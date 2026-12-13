@@ -6,17 +6,16 @@ fine-tuned on aerial footage and also offers a zero-shot mode for objects it was
 
 Team project from the Tallinn Summer School (2026).
 
-![Fine-tuned model on a night drone shot of a Tokyo avenue: 109 objects found](docs/img/crossing-night.jpg)
+![Fine-tuned model on a drone shot of a Tokyo crossing: 30 objects found](docs/img/crossing-closeup.jpg)
 
 ## Results
 
-These were made with the fine-tuned model at confidence 0.25, all classes on.
+Both images were made with the fine-tuned model at confidence 0.25, all classes on. Above, pedestrians at a
+crossing (30 found). Below, a rush-hour avenue (72 found).
 
-| Pedestrians at a crossing: 30 found | Rush-hour avenue: 72 found |
-|---|---|
-| ![Pedestrians at a crossing](docs/img/crossing-closeup.jpg) | <img src="docs/img/avenue-traffic.jpg" alt="Traffic on an avenue" width="380"> |
+<img src="docs/img/avenue-traffic.jpg" alt="Traffic on an avenue: 72 objects found" width="420">
 
-In crowded spots, overlapping people merge into one label (`pedestrian x8`), so the picture stays readable while
+In crowded spots, overlapping people merge into one label (`pedestrian x4`), so the picture stays readable while
 the count stays right.
 
 ## Two models
@@ -75,6 +74,5 @@ The example photos are from Wikimedia Commons and are licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The annotated versions in `docs/img/` are shared
 under the same licence.
 
-- [Drone shot of pedestrians crossing Showa-dori Avenue at night](https://commons.wikimedia.org/wiki/File:Drone_shot_of_pedestrians_crossing_Showa-dori_Avenue_at_night.jpg), by Benlisquare
 - [Drone shot of pedestrians waiting to cross Showa-dori Avenue at night](https://commons.wikimedia.org/wiki/File:Drone_shot_of_pedestrians_waiting_to_cross_Showa-dori_Avenue_at_night.jpg), by Benlisquare
 - [Vista aérea de Avenida Cuauhtémoc 02](https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_de_Avenida_Cuauht%C3%A9moc_02.jpg), by ProtoplasmaKid
