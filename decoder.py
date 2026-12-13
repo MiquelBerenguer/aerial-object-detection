@@ -22,12 +22,12 @@ def _get_model():
 
 
 def slice_image(image, tile_size=640, overlap_ratio=0.20):
-    """Slices a high-res image into overlapping tiles[cite: 1]."""
+    """Slices a high-res image into overlapping tiles."""
     if isinstance(image, Image.Image):
         image = np.array(image)
 
     height, width, _ = image.shape
-    stride = int(tile_size * (1 - overlap_ratio))  # 512px step size for 20% overlap[cite: 1]
+    stride = int(tile_size * (1 - overlap_ratio))  # 512px step size for 20% overlap
 
     tiles = []
     offsets = []
@@ -58,7 +58,7 @@ def slice_image(image, tile_size=640, overlap_ratio=0.20):
 
 
 def run_model_on_tile(tile, text_query="person", conf_threshold=0.25):
-    """Runs YOLO inference on a single 640x640 tile[cite: 1]."""
+    """Runs YOLO inference on a single 640x640 tile."""
     # Set the text prompt class dynamically for open-vocabulary detection
     model = _get_model()
     model.set_classes([text_query])
@@ -77,7 +77,7 @@ def run_model_on_tile(tile, text_query="person", conf_threshold=0.25):
 
 
 def deduplicate_boxes(boxes_list, iou_threshold=0.50):
-    """NMS deduplication across tile seam boundaries[cite: 1]."""
+    """NMS deduplication across tile seam boundaries."""
     if not boxes_list:
         return []
 
@@ -89,19 +89,19 @@ def deduplicate_boxes(boxes_list, iou_threshold=0.50):
 
 
 def detect(image, text_query="person", conf_threshold=0.25):
-    """Main function called by Person B (rendering) and Person D (Gradio / evaluate.py)[cite: 1]."""
+    """Main function called by Person B (rendering) and Person D (Gradio / evaluate.py)."""
     if STUB_MODE:
-        # 3 mock boxes so teammates can test their rendering and UI code[cite: 1]
+        # 3 mock boxes so teammates can test their rendering and UI code
         return [
             [100, 150, 150, 200, 0.85, text_query],
             [300, 400, 340, 460, 0.91, text_query],
             [1000, 1200, 1050, 1280, 0.78, text_query],
         ]
 
-    # 1. Slice original high-res image into overlapping tiles[cite: 1]
+    # 1. Slice original high-res image into overlapping tiles
     tiles, offsets = slice_image(image, tile_size=640, overlap_ratio=0.20)
 
-    # 2. Infer on tiles & shift coordinates to full-frame pixel space[cite: 1]
+    # 2. Infer on tiles & shift coordinates to full-frame pixel space
     all_raw_boxes = []
     for tile, (x_off, y_off) in zip(tiles, offsets):
         local_boxes = run_model_on_tile(tile, text_query, conf_threshold)
@@ -109,7 +109,7 @@ def detect(image, text_query="person", conf_threshold=0.25):
         for x1, y1, x2, y2, score, label in local_boxes:
             all_raw_boxes.append([x1 + x_off, y1 + y_off, x2 + x_off, y2 + y_off, score, label])
 
-    # 3. Deduplicate overlapping seam detections[cite: 1]
+    # 3. Deduplicate overlapping seam detections
     final_boxes = deduplicate_boxes(all_raw_boxes, iou_threshold=0.50)
     return final_boxes
 
@@ -147,27 +147,27 @@ def process_video(
     # Calculate effective FPS after frame sampling
     effective_fps = max(1.0, fps / sample_rate)
 
-    # Initialize ByteTrack for persistent ID tracking across frames[cite: 1]
+    # Initialize ByteTrack for persistent ID tracking across frames
     tracker = sv.ByteTrack(frame_rate=int(effective_fps))
 
-    # Force 'avc1' (H.264) codec so browser/Chrome can play it[cite: 1]
+    # Force 'avc1' (H.264) codec so browser/Chrome can play it
     fourcc = cv2.VideoWriter_fourcc(*"avc1")
     out = cv2.VideoWriter(output_path, fourcc, effective_fps, (width, height))
 
     frame_count = 0
-    track_history = {}  # Tracks frame counts for temporal filtering[cite: 1]
+    track_history = {}  # Tracks frame counts for temporal filtering
 
     while cap.isOpened():
         ret, frame = cap.read()
         if not ret:
             break
 
-        # Step 1: Frame Sampling (Process every Nth frame to save time)[cite: 1]
+        # Step 1: Frame Sampling (Process every Nth frame to save time)
         if frame_count % sample_rate == 0:
             # OpenCV provides BGR; convert to RGB for detector.py
             rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
-            # Step 2: Run your full Tiling Detection pipeline[cite: 1]
+            # Step 2: Run your full Tiling Detection pipeline
             boxes = detect(rgb_frame, text_query=text_query, conf_threshold=conf_threshold)
 
             # Step 3: Convert output boxes to Supervision Detections format
@@ -179,16 +179,16 @@ def process_video(
             else:
                 sv_detections = sv.Detections.empty()
 
-            # Step 4: Update ByteTrack to get persistent tracking IDs[cite: 1]
+            # Step 4: Update ByteTrack to get persistent tracking IDs
             tracked_detections = tracker.update_with_detections(sv_detections)
 
-            # Step 5: Temporal Filtering (Discard single-frame noise blips)[cite: 1]
+            # Step 5: Temporal Filtering (Discard single-frame noise blips)
             valid_indices = []
             if tracked_detections.tracker_id is not None and len(tracked_detections.tracker_id) > 0:
                 for idx, track_id in enumerate(tracked_detections.tracker_id):
                     track_history[track_id] = track_history.get(track_id, 0) + 1
 
-                    # Only keep objects visible for at least N frames[cite: 1]
+                    # Only keep objects visible for at least N frames
                     if track_history[track_id] >= minimum_consecutive_frames:
                         valid_indices.append(idx)
 
@@ -200,7 +200,7 @@ def process_video(
             else:
                 filtered_detections = sv.Detections.empty()
 
-            # Person B (render.py) will draw on this frame[cite: 1]
+            # Person B (render.py) will draw on this frame
             # For now, write raw frame or pass filtered_detections to render.py
             out.write(frame)
 
